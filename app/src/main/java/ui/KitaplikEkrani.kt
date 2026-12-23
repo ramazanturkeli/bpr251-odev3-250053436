@@ -57,6 +57,7 @@ fun KitaplikEkrani(viewModel: KitaplikViewModel) {
     var seciliSekme by remember { mutableIntStateOf(0) }
     var ekleDialogAcik by remember { mutableStateOf(false) }
     var duzenlenecekKitap by remember { mutableStateOf<KitapKaydi?>(null) }
+    var silinecekKitap by remember { mutableStateOf<KitapKaydi?>(null) }
 
     Scaffold(
         topBar = {
@@ -94,7 +95,7 @@ fun KitaplikEkrani(viewModel: KitaplikViewModel) {
                     seciliTur = seciliTur,
                     onTurSec = viewModel::turSec,
                     onDuzenle = { duzenlenecekKitap = it },
-                    onSil = viewModel::kitapSil
+                    onSil = { silinecekKitap = it }
                 )
             } else {
                 OpenLibrarySekmesi(
@@ -125,6 +126,23 @@ fun KitaplikEkrani(viewModel: KitaplikViewModel) {
             onKaydet = { guncel ->
                 viewModel.kitapGuncelle(guncel)
                 duzenlenecekKitap = null
+            }
+        )
+    }
+
+    silinecekKitap?.let { kitap ->
+        AlertDialog(
+            onDismissRequest = { silinecekKitap = null },
+            title = { Text("Kitabı Sil") },
+            text = { Text("\"${kitap.ad}\" kaydını silmek istiyor musunuz?") },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.kitapSil(kitap)
+                    silinecekKitap = null
+                }) { Text("Sil") }
+            },
+            dismissButton = {
+                TextButton(onClick = { silinecekKitap = null }) { Text("İptal") }
             }
         )
     }
